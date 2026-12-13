@@ -20,13 +20,13 @@ spec:
     multitenant: false
     networkPolicy: true
     domain: "cluster.local"
-  # Once this repo has a Git remote, wire up cluster sync so the operator
-  # creates the flux-system GitRepository + Kustomization and reconciles
-  # this directory (infrastructure.yaml, apps.yaml and this file itself):
-  # sync:
-  #   kind: GitRepository
-  #   url: https://codeberg.org/<org>/scs-flux.git
-  #   ref: refs/heads/main
-  #   path: ./clusters/dev
-  #   # pullSecret: flux-secrets  # needs username/password (HTTP/S) or
-  #   #                           # known_hosts/identity (SSH)
+  # The operator creates the flux-system GitRepository + root Kustomization
+  # from this section and reconciles ./clusters/dev (infrastructure.yaml,
+  # apps.yaml and this file itself). The pull secret lives only in the
+  # cluster (flux-system/flux-secrets), never in git.
+  sync:
+    kind: GitRepository
+    url: https://github.com/gerbsen/scs-flux.git
+    ref: refs/heads/main
+    path: ./clusters/dev
+    pullSecret: flux-secrets
