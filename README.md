@@ -28,27 +28,33 @@ for each new environment.
 - The `placeholder.yaml` ConfigMaps in each `base` exist only so the
   scaffold builds out of the box — replace them with real resources.
 
-## Bootstrap
+## Bootstrap (flux operator)
 
-Flux needs this repo on a Git remote (or packaged as OCI artifacts).
-Once a remote exists, bootstrap the dev cluster:
+This cluster uses the new [flux operator](https://fluxcd.control-plane.io/operator/)
+(CLI plugin: `flux plugin install operator`). The cluster entry point is
+`clusters/dev/flux-instance.yaml` — a `FluxInstance` describing which Flux
+distribution and components to install.
+
+Because the operator must exist before anything can be reconciled, the
+FluxInstance is applied once by the CLI, not by Flux itself:
 
 ```console
-# generic git remote (works with Codeberg, self-hosted Git, …)
-flux bootstrap git \
-  --url=https://codeberg.org/<org>/scs-flux.git \
-  --branch=main --path=./clusters/dev
+# 1. push this repo to a Git remote (Codeberg, GitHub, …)
 
-# or a provider-specific variant, e.g.
-flux bootstrap github --owner=<org> --repository=scs-flux --path=./clusters/dev --personal
-flux bootstrap gitea  --host=<gitea-host> --repository=<org>/scs-flux --path=./clusters/dev
+# 2. install the operator + the Flux instance from the repo file
+flux operator install -f clusters/dev/flux-instance.yaml
+
+# 3. wire up Git sync: uncomment the `sync:` section in
+#    clusters/dev/flux-instance.yaml (url/ref/path/pullSecret), or pass
+#    --instance-sync-url / --instance-sync-ref / --instance-sync-path /
+#    --instance-sync-creds to the install command
 ```
 
-Bootstrap writes the controllers and the `flux-system` GitRepository into
-`clusters/dev/`. The `infrastructure.yaml` / `apps.yaml` Kustomizations
-already reference `sourceRef: flux-system`, so they take effect once the
-bootstrap kustomization includes them (or apply them with
-`kubectl apply -f clusters/dev/`).
+With `sync.path: ./clusters/dev` the operator creates the `flux-system`
+GitRepository and root Kustomization (both named after the FluxInstance
+namespace). They reconcile this directory — `infrastructure.yaml`,
+`apps.yaml` and `flux-instance.yaml` itself — so the whole cluster state,
+including Flux upgrades (bump `distribution.version`), is GitOps-managed.
 
 ## Day-to-day
 
