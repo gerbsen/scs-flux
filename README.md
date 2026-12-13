@@ -29,6 +29,52 @@ each new environment.
 - `infrastructure/base` currently holds cert-manager (OCI Helm chart,
   pinned) and the `letsencrypt-prod` ClusterIssuer.
 
+## Secrets (out-of-band)
+
+This repository is **public**: plaintext secrets are never committed. Git
+holds only *references* (names); the values live in the cluster.
+
+| Secret | Namespace | Purpose |
+| --- | --- | --- |
+| `compliance-monitor-db` | `scs-flux-dev` | PostgreSQL password under key `db-password`, referenced by the HelmRelease via `postgres.existingSecret` |
+
+Everything else (`compliance-monitor-tls`, the `letsencrypt-prod` ACME
+account key, the webhook CA) is generated and renewed at runtime by
+cert-manager — no action needed.
+
+### Create `compliance-monitor-db` (e.g. after a cluster rebuild)
+
+Generate a strong random password and pipe it straight into the Secret
+without printing it (32 alphanumerics ≈ 190 bits of entropy):
+
+```console
+umask 077
+tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32 > /tmp/pgpw
+kubectl create secret generic compliance-monitor-db -n scs-flux-dev \
+  --from-file=db-password=/tmp/pgpw
+shred -u /tmp/pgpw    # or: rm -f /tmp/pgpw
+```
+
+### View it
+
+```console
+kubectl get secret compliance-monitor-db -n scs-flux-dev \
+  -o jsonpath='{.data.db-password}' | base64 -d; echo
+```
+
+Copy the result into your password manager, then clear your scrollback.
+
+### Notes
+
+- Flux only prunes resources it manages, so the Secret survives HelmRelease
+  uninstall/remediation — but nothing in git restores it either. Keep a
+  copy in your password manager.
+- Rotation: PostgreSQL reads the password **only at first initdb**. To
+  rotate later, run `ALTER USER postgres PASSWORD '...'` inside the
+  database (or delete the PVC to re-initialize) *and* update the Secret.
+- If reproducibility across clusters ever matters, graduate to SOPS+age or
+  an External Secrets Operator; out-of-band is fine for a dev cluster.
+
 ## Bootstrap (flux operator)
 
 This cluster uses the new [flux operator](https://fluxcd.control-plane.io/operator/)
