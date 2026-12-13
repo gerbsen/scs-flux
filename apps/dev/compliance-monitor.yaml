@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: compliance-monitor
-      version: 0.0.1
+      version: 0.0.2
       sourceRef:
         kind: HelmRepository
         name: compliance-monitor
@@ -35,7 +35,7 @@ spec:
         # version. Tag is the immutable per-commit build tag; bump via git
         # (or later via Flux image automation) to deploy new builds.
         repository: registry.scs.community/compliance-monitor/compliance-monitor
-        tag: "0.0.1-main.36b74f3"
+        tag: "0.0.2-main.9176f9f"
       # Public base URL, used for absolute links in generated reports.
       baseUrl: https://scs-compliance-monitor.danielgerber.eu
       # hcUser/hcPassword left empty: /healthz stays unauthenticated.
