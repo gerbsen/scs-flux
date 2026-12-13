@@ -27,6 +27,5 @@ spec:
   sync:
     kind: GitRepository
     url: https://github.com/gerbsen/scs-flux.git
-    # TEMPORARY: testing the feature branch before merging to main.
-    ref: refs/heads/feat/compliance-monitor
+    ref: refs/heads/main
     path: ./clusters/dev
