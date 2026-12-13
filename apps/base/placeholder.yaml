@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: placeholder
+data:
+  README: |
+    Placeholder resource so the scaffold builds out of the box.
+    Replace this with your first real app resource and remove it
+    from kustomization.yaml once you have something real.
