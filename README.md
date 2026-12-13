@@ -25,8 +25,9 @@ for each new environment.
 - `clusters/dev/` holds the Flux `Kustomization` resources that point at
   `infrastructure/dev` and `apps/dev`. `apps` has `dependsOn:
   infrastructure`, so addons/controllers reconcile first.
-- The `placeholder.yaml` ConfigMaps in each `base` exist only so the
-  scaffold builds out of the box — replace them with real resources.
+- `infrastructure/base` currently holds cert-manager (OCI Helm chart,
+  pinned) and the `letsencrypt-prod` ClusterIssuer. `apps/base` still has
+  a placeholder ConfigMap — replace it with the first real app.
 
 ## Bootstrap (flux operator)
 

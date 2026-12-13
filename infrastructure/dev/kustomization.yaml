@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: scs-flux-dev
+# No `namespace:` transformer here: infrastructure resources declare their
+# own namespaces (e.g. cert-manager) or are cluster-scoped (ClusterIssuer).
 resources:
   - ../base
 # Add environment-specific patches here.

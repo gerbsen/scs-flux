@@ -1,0 +1,49 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+spec:
+  # cert-manager publishes its charts as OCI artifacts; this is the
+  # source of truth (the old charts.cert-manager.io HTTP repo is gone).
+  # The URL is the registry path; Flux appends the chart name from the
+  # HelmRelease. `type: oci` is required for oci:// URLs.
+  type: oci
+  url: oci://quay.io/jetstack/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: cert-manager
+      # Pin the chart version (OCI tag); bump deliberately via git.
+      version: v1.21.3
+      sourceRef:
+        kind: HelmRepository
+        name: cert-manager
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      remediateLastFailure: true
+  values:
+    crds:
+      # Install CRDs as part of the release so Flux manages them.
+      enabled: true
+      # Protects CRDs (and thus all Certificate resources) from being
+      # deleted if the release is ever uninstalled.
+      keep: true
