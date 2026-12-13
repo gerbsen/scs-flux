@@ -1,15 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# Namespace all base resources land in for this environment.
+# Namespace all resources land in for this environment.
 namespace: scs-flux-dev
 resources:
-  - ../base
-# Add environment-specific patches here, e.g.:
-# patches:
-#   - patch: |-
-#       - op: replace
-#         path: /spec/replicas
-#         value: 2
-#     target:
-#       kind: Deployment
-#       name: my-app
+  # App configs live directly in the dev overlay: with a single dev cluster
+  # there is no shared base yet. Reintroduce apps/base + patches when a
+  # second environment or shared apps appear.
+  - compliance-monitor.yaml

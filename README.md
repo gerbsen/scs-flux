@@ -3,16 +3,15 @@
 Kubernetes manifests for GitOps with Flux, structured after the
 [monorepo guide](https://fluxcd.io/flux/guides/repository-structure/).
 
-Currently a single `dev` environment (kind cluster). The pattern scales:
-add `apps/<env>`, `infrastructure/<env>` and `clusters/<env>` directories
-for each new environment.
+Currently a single `dev` environment. The pattern scales: add
+`apps/<env>`, `infrastructure/<env>` and `clusters/<env>` directories for
+each new environment.
 
 ## Layout
 
 ```console
 ├── apps
-│   ├── base          # shared app definitions
-│   └── dev           # dev overlay (patches on base)
+│   └── dev           # dev cluster app configs (compliance-monitor, ...)
 ├── infrastructure
 │   ├── base          # cluster addons / controllers
 │   └── dev
@@ -20,14 +19,15 @@ for each new environment.
     └── dev           # Flux Kustomizations for the dev cluster
 ```
 
-- The environment overlays sit on top of the shared `base` and set the
-  target namespace (`scs-flux-dev`).
+- Apps live directly in the environment overlay (`apps/dev`, namespace
+  `scs-flux-dev`): with a single dev cluster there is no shared `apps/base`
+  yet. Split base + patches out when a second environment or shared apps
+  appear.
 - `clusters/dev/` holds the Flux `Kustomization` resources that point at
   `infrastructure/dev` and `apps/dev`. `apps` has `dependsOn:
   infrastructure`, so addons/controllers reconcile first.
 - `infrastructure/base` currently holds cert-manager (OCI Helm chart,
-  pinned) and the `letsencrypt-prod` ClusterIssuer. `apps/base` still has
-  a placeholder ConfigMap — replace it with the first real app.
+  pinned) and the `letsencrypt-prod` ClusterIssuer.
 
 ## Bootstrap (flux operator)
 
