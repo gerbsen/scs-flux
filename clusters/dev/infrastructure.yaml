@@ -1,14 +1,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: apps
+  name: infrastructure
   namespace: flux-system
 spec:
   interval: 1h
-  path: ./apps/staging
+  path: ./infrastructure/dev
   prune: true
-  dependsOn:
-    - name: infrastructure
+  wait: true
   sourceRef:
     kind: GitRepository
     name: flux-system
