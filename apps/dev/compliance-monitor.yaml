@@ -37,7 +37,8 @@ spec:
         repository: registry.scs.community/compliance-monitor/compliance-monitor
         tag: "0.0.2-main.9176f9f"
       # Public base URL, used for absolute links in generated reports.
-      baseUrl: https://scs-compliance-monitor.danielgerber.eu
+      # Must end with a slash: the app concatenates paths directly onto it.
+      baseUrl: https://scs-compliance-monitor.danielgerber.eu/
       # hcUser/hcPassword left empty: /healthz stays unauthenticated.
     postgres:
       # Out-of-band Secret in the release namespace, key `db-password`.
